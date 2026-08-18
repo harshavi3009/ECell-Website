@@ -2,16 +2,38 @@
  
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { Mail, Image } from "lucide-react";
+import { Image } from "lucide-react";
 import { LinkedinIcon, InstagramIcon } from "@/components/ui/SocialIcons";
 import { committeeMembers } from "@/data/committee";
 import type { CommitteeMember } from "@/data/committee";
  
+// Pull members out by exact position label. Assumes the roster always
+// contains these roles — if a role is ever removed from the data, that
+// tier simply renders empty (no crash), so this stays resilient to roster
+// edits.
+function byPosition(position: string) {
+  return committeeMembers.filter((m) => m.position === position);
+}
+ 
 export default function CommitteeSection() {
   const reduce = useReducedMotion();
  
+  const president = byPosition("President")[0];
+  const secretary = byPosition("Secretary")[0];
+  const treasurer = byPosition("Treasurer")[0];
+  const eventsTeam = byPosition("Incharge of Events");
+  const mediaTeam = byPosition("Incharge of Media");
+  const publicityTeam = byPosition("Incharge of Publicity");
+  const designTeam = byPosition("Incharge of Design");
+  const technicalTeam = byPosition("Incharge of Technical");
+  const hospitalityTeam = byPosition("Hospitality Head");
+ 
   return (
-    <section className="relative py-[var(--section-py)] px-[var(--container-px)]" id="committee" aria-labelledby="committee-heading">
+    <section
+      className="relative py-[var(--section-py)] px-[var(--container-px)]"
+      id="committee"
+      aria-labelledby="committee-heading"
+    >
       <div className="max-w-7xl mx-auto">
         <div className="max-w-3xl mx-auto mb-16 text-center">
           <motion.h2
@@ -36,27 +58,97 @@ export default function CommitteeSection() {
           </motion.p>
         </div>
  
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {committeeMembers.map((member, i) => (
-            <MemberCard key={member.name} member={member} index={i} />
-          ))}
+        <div className="max-w-5xl mx-auto flex flex-col items-center">
+          {/* President — apex of the chart */}
+          <MemberCard member={president} fromSide="top" size="lg" delay={0} />
+ 
+          <Connector />
+ 
+          {/* Secretary + Treasurer converge from right and left */}
+          <div className="flex flex-wrap items-start justify-center gap-8 sm:gap-20 w-full">
+            <MemberCard member={treasurer} fromSide="left" size="md" delay={0} />
+            <MemberCard member={secretary} fromSide="right" size="md" delay={0.1} />
+          </div>
+ 
+          <Connector />
+ 
+          {/* Events (from left) + Media (from right) */}
+          <TierRow left={eventsTeam} right={mediaTeam} />
+ 
+          <Connector />
+ 
+          {/* Publicity (from left) + Design (from right) */}
+          <TierRow left={publicityTeam} right={designTeam} />
+ 
+          <Connector />
+ 
+          {/* Technical (from left) + Hospitality (from right) */}
+          <TierRow left={technicalTeam} right={hospitalityTeam} />
         </div>
       </div>
     </section>
   );
 }
  
-function MemberCard({ member, index }: { member: CommitteeMember; index: number }) {
+// Thin vertical line marking the hierarchy step between tiers.
+function Connector() {
+  return (
+    <div
+      className="w-px h-10 sm:h-14 bg-[var(--border)]"
+      aria-hidden="true"
+    />
+  );
+}
+ 
+// A pair of two-person teams that converge toward the center — left team
+// slides in from the left, right team slides in from the right, laid out
+// as a single row that wraps to two rows on narrow screens.
+function TierRow({ left, right }: { left: CommitteeMember[]; right: CommitteeMember[] }) {
+  return (
+    <div className="flex flex-wrap items-start justify-center gap-6 sm:gap-10 w-full">
+      {left.map((member, i) => (
+        <MemberCard key={member.name} member={member} fromSide="left" delay={i * 0.1} />
+      ))}
+      {right.map((member, i) => (
+        <MemberCard key={member.name} member={member} fromSide="right" delay={i * 0.1} />
+      ))}
+    </div>
+  );
+}
+ 
+function MemberCard({
+  member,
+  fromSide,
+  size = "md",
+  delay = 0,
+}: {
+  member?: CommitteeMember;
+  fromSide: "top" | "left" | "right";
+  size?: "lg" | "md";
+  delay?: number;
+}) {
   const reduce = useReducedMotion();
   const [imgError, setImgError] = useState(false);
  
+  if (!member) return null;
+ 
+  const initial = reduce
+    ? false
+    : fromSide === "top"
+    ? { opacity: 0, y: -40 }
+    : fromSide === "left"
+    ? { opacity: 0, x: -100 }
+    : { opacity: 0, x: 100 };
+ 
+  const widthClass = size === "lg" ? "w-56 sm:w-72" : "w-48 sm:w-56";
+ 
   return (
     <motion.article
-      initial={reduce ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.5, delay: (index % 4) * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative"
+      initial={initial}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={`group relative shrink-0 ${widthClass}`}
       whileHover={{ y: -8 }}
     >
       <div className="relative aspect-square overflow-hidden rounded-[var(--radius-xl)] bg-[var(--bg-surface)] border border-[var(--border)]">
@@ -99,13 +191,6 @@ function MemberCard({ member, index }: { member: CommitteeMember; index: number 
                 <InstagramIcon size={18} />
               </a>
             )}
-            <a
-              href={`mailto:${member.name.toLowerCase().replace(/\s+/g, '.')}@rbu.edu.in`}
-              className="w-9 h-9 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--border-accent)] hover:bg-[var(--bg-card-hover)] transition-all duration-200"
-              aria-label={`Email ${member.name}`}
-            >
-              <Mail size={18}  />
-            </a>
           </div>
         </div>
       </div>

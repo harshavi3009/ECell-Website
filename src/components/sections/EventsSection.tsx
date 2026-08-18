@@ -1,26 +1,27 @@
 "use client";
-
+ 
 import { motion, useReducedMotion } from "motion/react";
 import { Calendar, MapPin, Clock, ChevronRight, Award } from "lucide-react";
 import { events, getEventStatus, type EcellEvent } from "@/data/events";
 import { Button } from "@/components/ui/Button";
-
+import EventsCarousel3D from "./EventsCarousel3D";
+ 
 interface EventsSectionProps {
   variant?: "home" | "about";
   limit?: number;
 }
-
+ 
 export default function EventsSection({ variant = "home", limit }: EventsSectionProps) {
   const reduce = useReducedMotion();
   const displayEvents = limit ? events.slice(0, limit) : events;
-
+ 
   return (
     <section
-      className="relative py-[var(--section-py)] px-[var(--container-px)]"
+      className="relative py-[var(--section-py)]"
       id="events"
       aria-labelledby="events-heading"
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto px-[var(--container-px)]">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div>
             <motion.h2
@@ -43,7 +44,7 @@ export default function EventsSection({ variant = "home", limit }: EventsSection
               From ideas to action. A historical archive of our flagship programs.
             </motion.p>
           </div>
-
+ 
           {variant === "home" && (
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 20 }}
@@ -57,21 +58,28 @@ export default function EventsSection({ variant = "home", limit }: EventsSection
             </motion.div>
           )}
         </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {displayEvents.map((event, i) => (
-            <EventCard key={event.title} event={event} index={i} />
-          ))}
-        </div>
+ 
+        {variant === "about" && (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {displayEvents.map((event, i) => (
+              <EventCard key={event.title} event={event} index={i} />
+            ))}
+          </div>
+        )}
       </div>
+ 
+      {/* The 3D carousel pins and scroll-jacks the viewport, so — like
+          AboutCardCascade's stage — it needs to break out of the max-w-7xl
+          column and run full width; a narrow wrapper would cap its sizing. */}
+      {variant === "home" && <EventsCarousel3D events={displayEvents} />}
     </section>
   );
 }
-
+ 
 function EventCard({ event, index }: { event: EcellEvent; index: number }) {
   const reduce = useReducedMotion();
   const status = getEventStatus(event.endDate);
-
+ 
   return (
     <motion.article
       initial={reduce ? false : { opacity: 0, y: 30 }}
@@ -102,18 +110,18 @@ function EventCard({ event, index }: { event: EcellEvent; index: number }) {
           </span>
         </div>
       </div>
-
+ 
       <div className="p-6">
         {/* Subtitle */}
         <p className="text-xs text-[var(--accent)] font-[var(--font-space-grotesk)] font-medium uppercase tracking-wider mb-2">
           {event.subtitle}
         </p>
-
+ 
         {/* Title */}
         <h3 className="text-lg font-[var(--font-space-grotesk)] font-semibold text-[var(--text-primary)] mb-3 line-clamp-2 group-hover:text-[var(--accent)] transition-colors">
           {event.title}
         </h3>
-
+ 
         {/* Meta info */}
         <div className="space-y-2 mb-4 text-sm text-[var(--text-secondary)]">
           <div className="flex items-center gap-2">
@@ -129,7 +137,7 @@ function EventCard({ event, index }: { event: EcellEvent; index: number }) {
             <span>{event.time}</span>
           </div>
         </div>
-
+ 
         {/* Tags */}
         <div className="flex flex-wrap gap-2 mb-4">
           {event.tags.map((tag) => (
@@ -141,7 +149,7 @@ function EventCard({ event, index }: { event: EcellEvent; index: number }) {
             </span>
           ))}
         </div>
-
+ 
         {/* Highlights */}
         <ul className="space-y-2" role="list">
           {event.highlights.slice(0, 3).map((highlight) => (

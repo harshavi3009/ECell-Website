@@ -91,7 +91,7 @@ export const committeeMembers: CommitteeMember[] = [
     image: "/committee/13.jpg",
   },
   {
-    name: "Kripa Tiwari",
+    name: "Kripa Tawri",
     position: "Hospitality Head",
     category: "Domain Teams",
     image: "/committee/14.jpg",

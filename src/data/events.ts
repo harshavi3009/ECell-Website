@@ -21,7 +21,7 @@ export const events: EcellEvent[] = [
     endDate: "2026-01-31",
     venue: "Main Audi",
     time: "10 AM – 5 PM",
-    image: "/events/transpreneur-26.svg",
+    image: "/events/transpreneur-26.png",
     highlights: [
       "Founder sessions from industry experts",
       "Building an ABMC (Asset-Based Business Model Canvas)",
@@ -42,7 +42,7 @@ export const events: EcellEvent[] = [
     endDate: "2026-02-23",
     venue: "Electrical Parking",
     time: "11:00 AM – 5:00 PM",
-    image: "/events/expo-techsetu.svg",
+    image: "/events/expo-techsetu.png",
     highlights: [
       "Startup Pitch Competition",
       "Patent Demonstrations",
@@ -61,7 +61,7 @@ export const events: EcellEvent[] = [
     endDate: "2025-09-18",
     venue: "MBA Audi",
     time: "10 AM onwards",
-    image: "/events/venture-vault-2.svg",
+    image: "/events/venture-vault-2.png",
     highlights: [
       "Baggage Battle",
       "Memo Marketing",
@@ -79,7 +79,7 @@ export const events: EcellEvent[] = [
     endDate: "2025-03-28",
     venue: "MBA Auditorium, RBU",
     time: "Full day",
-    image: "/events/ideathon-25.svg",
+    image: "/events/ideathon-25.png",
     highlights: [
       "₹3,00,000 total seed-money grant for MVP development",
       "Top 3 ideas receive grant upon incubation at RCOEM TBI",

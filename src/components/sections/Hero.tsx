@@ -3,8 +3,8 @@
 import { motion, useReducedMotion, useInView } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { RotatingLogo3D } from "@/components/ui/RotatingLogo3D";
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 interface StatData {
@@ -155,13 +155,14 @@ export default function Hero() {
               <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent-soft)] via-transparent to-transparent rounded-[var(--radius-2xl)] blur-3xl opacity-50" />
               <div className="relative w-full h-full rounded-[var(--radius-2xl)] bg-[var(--bg-surface)] border border-[var(--border)] flex items-center justify-center overflow-hidden">
                 <div className="text-center p-8">
-                  <div className="w-24 h-24 mx-auto mb-6 flex items-center justify-center">
-                    <Image
+                  <div className="mb-6 flex items-center justify-center">
+                    <RotatingLogo3D
                       src="/logo.png"
                       alt="E-Cell RBU logo"
-                      width={96}
-                      height={96}
-                      className="w-full h-full object-contain"
+                      size={140}
+                      depth={32}
+                      layers={18}
+                      duration={9}
                     />
                   </div>
                   <h3 className="text-2xl font-[var(--font-space-grotesk)] font-bold text-[var(--text-primary)] mb-2">
